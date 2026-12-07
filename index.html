@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Prayagraj Disaster Command — Multi-Agent Emergency Matrix</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/css/styles.css" />
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+</head>
+<body>
+
+  <!-- ── Top Command Header ── -->
+  <header class="topbar">
+    <div class="topbar-brand">
+      <div class="brand-emblem">🚨</div>
+      <div>
+        <h1>Prayagraj <span>Disaster Command</span></h1>
+        <p>Multi-Agent Autonomous Response &amp; Executive Synthesis Matrix</p>
+      </div>
+    </div>
+
+    <div class="topbar-telemetry">
+      <div class="telemetry-chip" id="liveWeatherChip" title="Prayagraj Weather Telemetry">
+        <span class="chip-dot" id="weatherDot"></span>
+        <span id="headerWeatherSummary">Weather: Baseline</span>
+        <button class="chip-action-btn" id="syncWeatherTopBtn" onclick="syncLiveWeather()">Sync Live</button>
+      </div>
+      <div class="telemetry-chip" id="groqStatusChip">
+        <span class="chip-dot online"></span>
+        <span id="groqEnvBadge">Groq: Checking...</span>
+      </div>
+      <div class="clock-pill" id="liveClock">00:00:00 IST</div>
+    </div>
+  </header>
+
+  <main class="page-shell">
+
+    <!-- ── Mission Control & API Configuration Panel ── -->
+    <section class="card control-panel">
+      <div class="panel-header-row">
+        <div>
+          <span class="eyebrow">Mission Control &amp; API Gateway</span>
+          <h2>Deploy Multi-Agent Emergency Analysis</h2>
+        </div>
+        <div class="api-pills">
+          <span class="mini-api-pill">⚡ Groq LLM Inference</span>
+          <span class="mini-api-pill">🌦️ Open-Meteo Live Weather</span>
+        </div>
+      </div>
+
+      <div class="control-grid">
+        <div class="field-group">
+          <label for="apiKey">🔑 Groq API Key <span class="label-hint" id="apiKeyHint">(Optional if set in .env)</span></label>
+          <div class="password-wrap">
+            <input type="password" id="apiKey" placeholder="Enter gsk_... or use server .env key" autocomplete="off" />
+            <button type="button" class="toggle-vis-btn" onclick="toggleApiKeyVisibility()" title="Show / Hide Key">👁</button>
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label for="modelSelect">🤖 LLM Architecture</label>
+          <select id="modelSelect">
+            <option value="llama-3.3-70b-versatile">Llama 3.3 70B Versatile (Recommended)</option>
+          </select>
+        </div>
+
+        <div class="field-group field-span-full">
+          <label for="scenario">⚠️ Incident &amp; Disaster Scenario</label>
+          <textarea id="scenario" rows="3" placeholder="Describe the emergency scenario... e.g., Heavy rainfall (220mm) in 24 hours has pushed Ganga and Yamuna above danger marks in Daraganj, Jhunsi, and Arail."></textarea>
+        </div>
+      </div>
+
+      <div class="preset-bar">
+        <span class="preset-label">Quick Presets:</span>
+        <button class="preset-chip" onclick="setScenario('Heavy rainfall of 220mm in last 24 hours has caused catastrophic flooding in Daraganj, Jhunsi, Arail, and Bakshi Bandh areas of Prayagraj. Ganga and Yamuna crossed danger marks by 0.5m. 50,000+ residents stranded without electricity.')">🌊 Ganga-Yamuna Flood</button>
+        <button class="preset-chip" onclick="setScenario('A massive chemical explosion and industrial fire occurred at Naini Industrial Estate, Prayagraj. Toxic chlorine gas cloud drifting towards residential sectors of Naini and Arail. Multiple casualties reported.')">🔥 Chemical Hazard &amp; Fire</button>
+        <button class="preset-chip" onclick="setScenario('Severe earthquake of magnitude 5.8 hit Prayagraj district. Multiple historic buildings collapsed in Kydganj and Old City. Swaroop Rani Hospital reported structural damages to ward B.')">🌍 Severe Earthquake</button>
+        <button class="preset-chip" onclick="setScenario('A major boat collision near Triveni Sangam during a religious gathering. Over 80 pilgrims reported missing in high currents. Emergency water rescue and medical staging required immediately.')">⚓ Sangam Boat Tragedy</button>
+      </div>
+
+      <div class="action-bar">
+        <div class="action-buttons">
+          <button class="btn btn-secondary" id="testBtn" onclick="testConnection()">⚡ Test Groq Link</button>
+          <button class="btn btn-info" id="weatherSyncBtn" onclick="syncLiveWeather()">🌦️ Sync Open-Meteo Weather</button>
+          <button class="btn btn-primary" id="analyzeBtn" onclick="startAnalysis()">🚀 Deploy Multi-Agent Matrix</button>
+        </div>
+        <label class="checkbox-inline" title="Fetch fresh live weather from Open-Meteo right before running agents">
+          <input type="checkbox" id="autoSyncWeather" />
+          <span>Auto-sync live weather before run</span>
+        </label>
+      </div>
+
+      <div class="status-banner" id="statusBanner" hidden>
+        <span id="statusText"></span>
+      </div>
+    </section>
+
+    <!-- ── Collapsible Live District Database Control Panel ── -->
+    <section class="card db-panel">
+      <button type="button" class="db-accordion-btn" id="dbHeader" onclick="toggleDbPanel()">
+        <span class="db-accordion-title">
+          <span>🗃️</span>
+          <span>Live District Database Control Panel</span>
+          <span class="db-sub">Inspect or override telemetry &amp; resource inventories used by all agents</span>
+        </span>
+        <span class="db-chevron" id="dbToggleIcon">▼</span>
+      </button>
+
+      <div class="db-body" id="dbBody">
+        <div class="db-tabs">
+          <button class="db-tab active" onclick="switchDbTab(event, 'tab-hospitals')">🏥 Hospitals &amp; ICU</button>
+          <button class="db-tab" onclick="switchDbTab(event, 'tab-areas')">🌊 Risk &amp; Safe Zones</button>
+          <button class="db-tab" onclick="switchDbTab(event, 'tab-resources')">🚑 Emergency Resources</button>
+          <button class="db-tab" onclick="switchDbTab(event, 'tab-weather')">🌦️ Weather &amp; Rivers</button>
+          <button class="db-tab" onclick="switchDbTab(event, 'tab-routes')">🛣️ Evacuation Corridors</button>
+          <button class="db-tab" onclick="switchDbTab(event, 'tab-contacts')">📞 Control Rooms</button>
+        </div>
+
+        <div class="db-tab-content active" id="tab-hospitals">
+          <div class="table-scroll">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Hospital Name</th>
+                  <th>Location</th>
+                  <th>Total Beds</th>
+                  <th>Avail Beds</th>
+                  <th>ICU Beds</th>
+                  <th>ICU Free</th>
+                  <th>Ambulances</th>
+                  <th>Blood Bank</th>
+                </tr>
+              </thead>
+              <tbody id="hospitalsTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="db-tab-content" id="tab-areas">
+          <h4 class="sub-heading">Flood-Prone High Risk Zones</h4>
+          <div class="table-scroll" style="margin-bottom: 16px;">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Area Name</th>
+                  <th>Population</th>
+                  <th>Risk Level</th>
+                  <th>Near River</th>
+                  <th>Elevation (m)</th>
+                </tr>
+              </thead>
+              <tbody id="floodAreasTableBody"></tbody>
+            </table>
+          </div>
+          <h4 class="sub-heading emerald">Designated Safe Zones &amp; Shelters</h4>
+          <div class="table-scroll">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Safe Zone Name</th>
+                  <th>Capacity</th>
+                  <th>Key Facilities</th>
+                </tr>
+              </thead>
+              <tbody id="safeZonesTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="db-tab-content" id="tab-resources">
+          <div class="db-form-grid">
+            <div class="field-group"><label>NDRF Teams</label><input type="number" id="res_ndrf_teams" /></div>
+            <div class="field-group"><label>NDRF Rescue Boats</label><input type="number" id="res_ndrf_boats" /></div>
+            <div class="field-group"><label>SDRF Teams</label><input type="number" id="res_sdrf_teams" /></div>
+            <div class="field-group"><label>SDRF Rescue Boats</label><input type="number" id="res_sdrf_boats" /></div>
+            <div class="field-group"><label>Relief Camp Capacity</label><input type="number" id="res_camp_capacity" /></div>
+            <div class="field-group"><label>Ready Food Packets</label><input type="number" id="res_food_packets" /></div>
+            <div class="field-group"><label>Tarpaulin Sheets</label><input type="number" id="res_tarpaulins" /></div>
+            <div class="field-group"><label>Water Tankers</label><input type="number" id="res_water_tankers" /></div>
+          </div>
+        </div>
+
+        <div class="db-tab-content" id="tab-weather">
+          <div class="weather-source-bar">
+            <span>Data Source: <strong id="w_source_label">Simulated Baseline</strong></span>
+            <span>Last Synced: <strong id="w_synced_label">Not synced yet</strong></span>
+            <button type="button" class="btn btn-info btn-sm" onclick="syncLiveWeather()">🌦️ Fetch Live Open-Meteo Data</button>
+          </div>
+          <div class="db-form-grid">
+            <div class="field-group"><label>Rainfall Last 24h (mm)</label><input type="number" step="0.1" id="w_rain24" /></div>
+            <div class="field-group"><label>Rainfall Last 48h (mm)</label><input type="number" step="0.1" id="w_rain48" /></div>
+            <div class="field-group"><label>Temperature (°C)</label><input type="number" step="0.1" id="w_temp" /></div>
+            <div class="field-group"><label>Humidity (%)</label><input type="number" step="1" id="w_humidity" /></div>
+            <div class="field-group"><label>Wind Speed (km/h)</label><input type="number" step="0.1" id="w_wind" /></div>
+            <div class="field-group"><label>Ganga Level (m)</label><input type="number" step="0.01" id="w_ganga_level" /></div>
+            <div class="field-group"><label>Ganga Danger (m)</label><input type="number" step="0.001" id="w_ganga_danger" /></div>
+            <div class="field-group"><label>Yamuna Level (m)</label><input type="number" step="0.01" id="w_yamuna_level" /></div>
+            <div class="field-group"><label>Yamuna Danger (m)</label><input type="number" step="0.001" id="w_yamuna_danger" /></div>
+            <div class="field-group field-span-full"><label>IMD Alert Bulletin</label><input type="text" id="w_imd_alert" /></div>
+          </div>
+        </div>
+
+        <div class="db-tab-content" id="tab-routes">
+          <div class="table-scroll">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Origin</th>
+                  <th>Destination</th>
+                  <th>Route Details</th>
+                  <th>Distance (km)</th>
+                  <th>Status</th>
+                  <th>Road Condition</th>
+                </tr>
+              </thead>
+              <tbody id="routesTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="db-tab-content" id="tab-contacts">
+          <div class="table-scroll">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Agency / Control Room</th>
+                  <th>Helpline Number</th>
+                </tr>
+              </thead>
+              <tbody id="contactsTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="db-footer">
+          <span class="db-status" id="dbStatus">Edit any field and save to update the live agent dataset.</span>
+          <div class="db-footer-btns">
+            <button type="button" class="btn btn-secondary btn-sm" onclick="resetDatabaseData()">🔄 Reset Defaults</button>
+            <button type="button" class="btn btn-success btn-sm" onclick="saveDatabaseData()">💾 Save Database</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── Sticky Agent Navigation & View Mode Stepper ── -->
+    <nav class="pipeline-nav card" aria-label="AI Agents Navigation">
+      <div class="pipeline-nav-top">
+        <div class="pipeline-title-group">
+          <span class="eyebrow">Autonomous Specialist Sections</span>
+          <h3>6 AI Agents + Final Executive Conclusion</h3>
+        </div>
+        <div class="view-mode-switch">
+          <button type="button" class="view-btn active" id="viewAllBtn" onclick="setViewMode('all')">All Sections</button>
+          <button type="button" class="view-btn" id="viewFocusBtn" onclick="setViewMode('focus')">Single Focus</button>
+        </div>
+      </div>
+      <div class="stepper-rail" id="agentStepper"></div>
+    </nav>
+
+    <!-- ── Dedicated Section Per AI Agent ── -->
+    <div id="agentSectionsContainer" class="agent-sections-stack"></div>
+
+    <!-- ── Final Conclusion: Multi-Section Executive Command Center ── -->
+    <section class="conclusion-wrapper card" id="coordinatorSection">
+      <div class="conclusion-topbar">
+        <div class="conclusion-title-block">
+          <div class="conclusion-emblem">🧠</div>
+          <div>
+            <span class="eyebrow">Agent 07 // Crisis Coordinator Synthesis</span>
+            <h2>Final Executive Conclusion — District Magistrate Action Plan</h2>
+            <p class="conclusion-sub">Structured into dedicated operational, medical, command, and helpline sections</p>
+          </div>
+        </div>
+        <div class="conclusion-actions">
+          <span class="agent-status-badge status-waiting" id="coord-status">Standby</span>
+          <button class="btn btn-secondary btn-sm" id="btn-rerun-coord" onclick="rerunSingleAgent('coordinator')" disabled>↻ Re-synthesize</button>
+          <button class="btn btn-pdf" id="btn-pdf-coord" onclick="exportAgentPDF('coordinator')" disabled>📄 Conclusion PDF</button>
+          <button class="btn btn-primary btn-sm" id="btn-pdf-full" onclick="exportFullUnifiedPDF()" disabled>📥 Full Unified PDF</button>
+        </div>
+      </div>
+
+      <!-- Placeholder shown before coordinator completes -->
+      <div class="conclusion-placeholder" id="coord-placeholder">
+        <div class="placeholder-icon">🧭</div>
+        <h4>Awaiting Multi-Agent Synthesis</h4>
+        <p>Once all 6 specialist agents finish their analysis, the Crisis Coordinator will populate 9 separate executive sections below.</p>
+      </div>
+
+      <!-- Separated Final Conclusion Sections -->
+      <div class="conclusion-sections" id="coord-sections-grid" hidden>
+        <div class="conclusion-row-single">
+          <article class="conclusion-card accent-cyan" id="conc-summary">
+            <div class="conc-card-head"><span class="conc-icon">📌</span><h4>1. Situation Summary</h4></div>
+            <div class="conc-card-body markdown-body" id="conc-body-summary"></div>
+          </article>
+        </div>
+
+        <div class="conclusion-row-single">
+          <article class="conclusion-card accent-amber" id="conc-severity">
+            <div class="conc-card-head"><span class="conc-icon">⚠️</span><h4>2. Severity Assessment &amp; Impact</h4></div>
+            <div class="conc-card-body markdown-body" id="conc-body-severity"></div>
+          </article>
+        </div>
+
+        <div class="conclusion-row-two">
+          <article class="conclusion-card accent-red" id="conc-immediate">
+            <div class="conc-card-head"><span class="conc-icon">⏱️</span><h4>3. Immediate Actions (0–6 Hours)</h4></div>
+            <div class="conc-card-body markdown-body" id="conc-body-immediate"></div>
+          </article>
+          <article class="conclusion-card accent-blue" id="conc-shortterm">
+            <div class="conc-card-head"><span class="conc-icon">📆</span><h4>4. Short-Term Actions (6–24 Hours)</h4></div>
+            <div class="conc-card-body markdown-body" id="conc-body-shortterm"></div>
+          </article>
+        </div>
+
+        <div class="conclusion-row-two">
+          <article class="conclusion-card accent-orange" id="conc-resources">
+            <div class="conc-card-head"><span class="conc-icon">🚛</span><h4>5. Resource Deployment Matrix</h4></div>
+            <div class="conc-card-body markdown-body" id="conc-body-resources"></div>
+          </article>
+          <article class="conclusion-card accent-emerald" id="conc-medical">
+            <div class="conc-card-head"><span class="conc-icon">🏥</span><h4>6. Medical Response Plan</h4></div>
+            <div class="conc-card-body markdown-body" id="conc-body-medical"></div>
+          </article>
+        </div>
+
+        <div class="conclusion-row-two">
+          <article class="conclusion-card accent-violet" id="conc-communication">
+            <div class="conc-card-head"><span class="conc-icon">📡</span><h4>7. Communication &amp; Public Alert Plan</h4></div>
+            <div class="conc-card-body markdown-body" id="conc-body-communication"></div>
+          </article>
+          <article class="conclusion-card accent-indigo" id="conc-command">
+            <div class="conc-card-head"><span class="conc-icon">🎖️</span><h4>8. Incident Command Structure</h4></div>
+            <div class="conc-card-body markdown-body" id="conc-body-command"></div>
+          </article>
+        </div>
+
+        <div class="conclusion-row-single">
+          <article class="conclusion-card accent-teal" id="conc-helplines">
+            <div class="conc-card-head"><span class="conc-icon">📞</span><h4>9. Emergency Helpline Directory</h4></div>
+            <div class="conc-card-body markdown-body" id="conc-body-helplines"></div>
+          </article>
+        </div>
+
+        <!-- Dynamic extra container if LLM adds any extra sections -->
+        <div class="conclusion-row-two" id="conc-extra-row" hidden></div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="footer">
+    Prayagraj District Disaster Management Command &bull; LangChain + Groq AI + Open-Meteo Live Weather API
+  </footer>
+
+  <!-- Hidden Print Container for PDF Export -->
+  <div id="pdfPrintContainer"></div>
+
+  <script src="/static/js/app.js"></script>
+</body>
+</html>
